@@ -34,7 +34,7 @@ button:disabled{opacity:.5}
 .ok b{color:var(--ok)}.ko b{color:var(--ko)}
 .ans{font-family:Georgia,serif;font-size:1.1rem;margin-top:6px}
 .note{color:var(--muted);font-size:.85rem;margin-top:16px;font-family:system-ui,sans-serif}
-.w{font-size:1.25rem;margin-top:10px;color:var(--ink)}#mic{width:100%;margin-top:10px;font-size:1.15rem;padding:18px}#mic.on{background:var(--ko);border-color:var(--ko)}</style>
+.w{font-size:1.25rem;margin-top:10px;color:var(--ink)}#mic,#hear{font-size:1.1rem;padding:18px}.fb.live{display:block}#mic.on{background:var(--ko);border-color:var(--ko)}</style>
 </head>
 <body>
 <main>
@@ -50,13 +50,13 @@ button:disabled{opacity:.5}
   </div>
   <div class="amount"><div class="n" id="amt">€0,00</div><div class="w" id="words"></div><div class="q">Leggilo ad alta voce in inglese</div></div>
   <input id="inp" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Oppure scrivi o detta la risposta" aria-label="Risposta in inglese">
-  <button id="mic">🎤 Parla</button>
+  <div class="row"><button id="hear" class="ghost">🔊 Ascolta</button><button id="mic">🎤 Parla</button></div>
   <div class="row">
     <button id="chk" class="ghost">Controlla testo</button>
     <button id="show" class="ghost">Mostra</button>
   </div>
   <div class="fb" id="fb" role="status"></div>
-  <div class="row"><button id="next" class="ghost" style="display:none">Prossimo importo</button><button id="spk" class="ghost" style="display:none">Ascolta</button></div>
+  <div class="row"><button id="next" class="ghost" style="display:none">Prossimo importo</button></div>
   <p class="note">Il riconoscimento vocale deve capire la tua frase: se non ti capisce, la pronuncia va migliorata. Sono accettate varianti come “twelve euros and fifty cents”. Se il pulsante Parla non funziona, tocca il campo di testo e usa il microfono della tastiera di Android: la frase dettata viene controllata allo stesso modo.</p>
 </main>
 <script>
@@ -83,7 +83,7 @@ function newQ(){
   $("words").textContent=model();
   $("inp").value="";$("inp").disabled=false;$("chk").disabled=false;
   $("fb").className="fb";$("fb").innerHTML="";
-  $("next").style.display="none";$("spk").style.display="none";
+  $("next").style.display="none";
   done=false;$("inp").focus();
 }
 function model(){
@@ -109,7 +109,7 @@ function finish(ok,skipped){
   fb.className="fb "+(ok?"ok":"ko");
   fb.innerHTML=(ok?"<b>Corretto</b>":"<b>"+(skipped?"Risposta":"Non ancora")+"</b>")+"Modello:<div class=\"ans\">"+model()+"</div>";
   $("inp").disabled=true;$("chk").disabled=true;
-  $("next").style.display="";$("spk").style.display="";
+  $("next").style.display="";
   $("next").focus();
 }
 $("chk").onclick=()=>{
@@ -120,8 +120,8 @@ $("chk").onclick=()=>{
 };
 $("show").onclick=()=>{if(!done)finish(false,true)};
 $("next").onclick=newQ;
-$("spk").onclick=()=>{
-  try{const u=new SpeechSynthesisUtterance(model());u.lang="en-GB";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+$("hear").onclick=()=>{
+  try{const u=new SpeechSynthesisUtterance(model());u.lang="en-GB";u.rate=0.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 };
 $("inp").addEventListener("keydown",e=>{if(e.key==="Enter")$("chk").click()});
 function spokenOk(t){
@@ -140,10 +140,11 @@ $("mic").onclick=()=>{
   if(done)return;
   if(!SR){msg("ko","<b>Microfono non disponibile</b>Questo browser non supporta il riconoscimento vocale. Apri la pagina in Chrome su Android oppure scrivi la risposta.");return}
   if(rec){rec.stop();return}
-  rec=new SR();rec.lang="en-GB";rec.maxAlternatives=5;rec.interimResults=false;
+  rec=new SR();rec.lang="en-GB";rec.maxAlternatives=5;rec.interimResults=true;rec.continuous=false;
   $("mic").classList.add("on");$("mic").textContent="⏹ Sto ascoltando…";
   rec.onresult=ev=>{
     const r=ev.results[0],alts=[];
+    if(!r.isFinal){msg("live","<b>Ti ascolto…</b><div class=\"ans\">"+r[0].transcript.replace(/</g,"&lt;")+"</div>");return}
     for(let i=0;i<r.length;i++)alts.push(r[i]);
     const ok=alts.some(a=>spokenOk(a.transcript));
     const heard=alts[0].transcript;
