@@ -39,7 +39,7 @@ button:disabled{opacity:.5}
 <body>
 <main>
   <h1>Euro in inglese</h1>
-  <p class="sub">Tocca il microfono e pronuncia l’importo in inglese, ad esempio: twelve euros fifty.</p>
+  <p class="sub">Tocca il microfono e pronuncia l’importo in inglese, ad esempio: twelve euros fifty. Il giudizio arriva solo quando tocchi Controlla.</p>
   <div class="bar">
     <select id="lvl" aria-label="Difficoltà">
       <option value="9.99">Fino a 9,99</option>
@@ -52,12 +52,12 @@ button:disabled{opacity:.5}
   <input id="inp" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Oppure scrivi o detta la risposta" aria-label="Risposta in inglese">
   <div class="row"><button id="hear" class="ghost">🔊 Ascolta</button><button id="mic">🎤 Parla</button></div>
   <div class="row">
-    <button id="chk" class="ghost">Controlla testo</button>
+    <button id="chk">Controlla</button>
     <button id="show" class="ghost">Mostra</button>
   </div>
   <div class="fb" id="fb" role="status"></div>
   <div class="row"><button id="next" class="ghost" style="display:none">Prossimo importo</button></div>
-  <p class="note">Il riconoscimento vocale deve capire la tua frase: se non ti capisce, la pronuncia va migliorata. Sono accettate varianti come “twelve euros and fifty cents”. Se il pulsante Parla non funziona, tocca il campo di testo e usa il microfono della tastiera di Android: la frase dettata viene controllata allo stesso modo.</p>
+  <p class="note">Parla con calma, anche più volte: la frase resta nel campo di testo finché non tocchi Controlla. Se il riconoscimento vocale non ti capisce, la pronuncia va migliorata. Sono accettate varianti come “twelve euros and fifty cents”. Se il pulsante Parla non funziona, tocca il campo di testo e usa il microfono della tastiera di Android: la frase dettata viene controllata allo stesso modo.</p>
 </main>
 <script>
 const ones=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
@@ -81,7 +81,7 @@ function newQ(){
   cur={e,c};
   $("amt").textContent="€"+e.toLocaleString("it-IT")+","+String(c).padStart(2,"0");
   $("words").textContent=model();
-  $("inp").value="";$("inp").disabled=false;$("chk").disabled=false;
+  $("inp").value="";lastConf=0;$("inp").disabled=false;$("chk").disabled=false;
   $("fb").className="fb";$("fb").innerHTML="";
   $("next").style.display="none";
   done=false;$("inp").focus();
@@ -112,11 +112,18 @@ function finish(ok,skipped){
   $("next").style.display="";
   $("next").focus();
 }
-$("chk").onclick=()=>{
+let lastConf=0;
+function esc(t){return t.replace(/</g,"&lt;")}
+function doCheck(){
   if(done)return;
   const v=$("inp").value;
-  if(!v.trim())return;
-  finish(spokenOk(v),false);
+  if(!v.trim()){msg("ko","<b>Niente da controllare</b>Tocca Parla e pronuncia l\u2019importo, poi tocca Controlla.");return}
+  const info="Ho letto: <div class=\"ans\">"+esc(v.trim())+"</div>"+(lastConf?"Chiarezza: "+lastConf+"%":"");
+  if(spokenOk(v)){finish(true,false);$("fb").insertAdjacentHTML("beforeend","<br>"+info)}
+  else msg("ko","<b>Non corrisponde</b>"+info+"<br>Riprova con una pronuncia pi\u00f9 chiara, oppure tocca Mostra.");
+}
+$("chk").onclick=()=>{
+  if(rec){rec.stop();setTimeout(doCheck,600)}else doCheck();
 };
 $("show").onclick=()=>{if(!done)finish(false,true)};
 $("next").onclick=newQ;
@@ -154,18 +161,14 @@ $("mic").onclick=()=>{
   if(done)return;
   if(!SR){msg("ko","<b>Microfono non disponibile</b>Questo browser non supporta il riconoscimento vocale. Apri la pagina in Chrome su Android oppure scrivi la risposta.");return}
   if(rec){rec.stop();return}
-  rec=new SR();rec.lang="en-GB";rec.maxAlternatives=5;rec.interimResults=true;rec.continuous=false;
+  rec=new SR();rec.lang="en-GB";rec.maxAlternatives=5;rec.interimResults=true;rec.continuous=true;
   $("mic").classList.add("on");$("mic").textContent="⏹ Sto ascoltando…";
   rec.onresult=ev=>{
-    const r=ev.results[0],alts=[];
-    if(!r.isFinal){msg("live","<b>Ti ascolto…</b><div class=\"ans\">"+r[0].transcript.replace(/</g,"&lt;")+"</div>");return}
-    for(let i=0;i<r.length;i++)alts.push(r[i]);
-    const ok=alts.some(a=>spokenOk(a.transcript));
-    const heard=alts[0].transcript;
-    const conf=Math.round((alts[0].confidence||0)*100);
-    const info="Ho sentito: <div class=\"ans\">"+heard.replace(/</g,"&lt;")+"</div>"+(conf?"Chiarezza: "+conf+"%":"");
-    if(ok){finish(true,false);$("fb").insertAdjacentHTML("beforeend","<br>"+info)}
-    else msg("ko","<b>Non corrisponde</b>"+info+"<br>Riprova pronunciando ogni parola con chiarezza, oppure tocca Mostra.");
+    let txt="",cf=0,n=0;
+    for(let i=0;i<ev.results.length;i++){txt+=ev.results[i][0].transcript+" ";cf+=ev.results[i][0].confidence||0;n++}
+    lastConf=n?Math.round(cf/n*100):0;
+    $("inp").value=txt.trim();
+    msg("live","<b>Ti ascolto…</b><div class=\"ans\">"+esc(txt.trim())+"</div>Quando hai finito, tocca Controlla.");
   };
   rec.onerror=ev=>{
     const e=ev.error;
@@ -173,7 +176,7 @@ $("mic").onclick=()=>{
     else if(e==="no-speech")msg("ko","<b>Non ho sentito nulla</b>Tocca Parla e riprova.");
     else if(e!=="aborted")msg("ko","<b>Errore</b>"+e);
   };
-  rec.onend=()=>{rec=null;$("mic").classList.remove("on");$("mic").textContent="🎤 Parla"};
+  rec.onend=()=>{rec=null;$("mic").classList.remove("on");$("mic").textContent="🎤 Parla";if(!done&&$("inp").value.trim())msg("live","<b>Registrazione finita</b>Tocca Controlla per il giudizio.")};
   try{rec.start()}catch(e){rec=null}
 };
 $("lvl").onchange=newQ;
