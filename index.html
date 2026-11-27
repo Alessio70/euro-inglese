@@ -120,8 +120,22 @@ $("chk").onclick=()=>{
 };
 $("show").onclick=()=>{if(!done)finish(false,true)};
 $("next").onclick=newQ;
+let hearId=0;
 $("hear").onclick=()=>{
-  try{const u=new SpeechSynthesisUtterance(model());u.lang="en-GB";u.rate=0.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  try{
+    speechSynthesis.cancel();
+    const id=++hearId;
+    const ws=model().replace(/-/g," ").split(" ");
+    const sayAt=i=>{
+      if(id!==hearId||i>=ws.length)return;
+      const u=new SpeechSynthesisUtterance(ws[i]);
+      u.lang="en-GB";u.rate=0.6;
+      u.onend=()=>setTimeout(()=>sayAt(i+1),400);
+      u.onerror=()=>{};
+      speechSynthesis.speak(u);
+    };
+    sayAt(0);
+  }catch(e){}
 };
 $("inp").addEventListener("keydown",e=>{if(e.key==="Enter")$("chk").click()});
 function spokenOk(t){
