@@ -3,42 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0f3d3a">
+<meta name="theme-color" content="#0b4a96">
 <title>Euro in inglese</title>
 <style>
-:root{--bg:#eef3f1;--surface:#fff;--ink:#12211f;--muted:#5b6f6b;--brand:#0f3d3a;--ok:#1b7f4b;--ko:#b3261e;--line:#cfdad7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1715;--surface:#142623;--ink:#e6f0ee;--muted:#9bb2ad;--brand:#7fd1c4;--ok:#6fdc9f;--ko:#ff8a80;--line:#2a403c}}
-:root[data-theme="dark"]{--bg:#0c1715;--surface:#142623;--ink:#e6f0ee;--muted:#9bb2ad;--brand:#7fd1c4;--ok:#6fdc9f;--ko:#ff8a80;--line:#2a403c}
+:root{--bg:#e9f4fc;--bg2:#d9ebf8;--surface:#fff;--ink:#0d2238;--muted:#4f6a82;--line:#b9d2e6;--g1:#47b8f5;--g2:#1668c4;--gd:#0b4a96;--ghost:#0b4a96;--ok:#0f7a55;--ko:#c0302b;--gl:rgba(255,255,255,.75);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#07111f;--bg2:#0b1b30;--surface:#0f2038;--ink:#e8f4ff;--muted:#93b0c9;--line:#25405f;--ghost:#8fd3ff;--ok:#5fe0a8;--ko:#ff8f86;--gl:rgba(255,255,255,.22)}}
+:root[data-theme="dark"]{--bg:#07111f;--bg2:#0b1b30;--surface:#0f2038;--ink:#e8f4ff;--muted:#93b0c9;--line:#25405f;--ghost:#8fd3ff;--ok:#5fe0a8;--ko:#ff8f86;--gl:rgba(255,255,255,.22)}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+body{margin:0;color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh;background-color:var(--bg);background-image:linear-gradient(45deg,var(--bg2) 25%,transparent 25% 75%,var(--bg2) 75%),linear-gradient(45deg,var(--bg2) 25%,transparent 25% 75%,var(--bg2) 75%);background-size:56px 56px;background-position:0 0,28px 28px}
 main{max-width:480px;margin:0 auto;padding:20px 16px 32px}
-h1{font-size:1.15rem;margin:0 0 4px;font-weight:700}
-.sub{color:var(--muted);font-size:.95rem;margin:0 0 16px;font-family:system-ui,sans-serif}
-.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;font-family:system-ui,sans-serif;font-size:.9rem;margin-bottom:12px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
-select{font:inherit;font-family:system-ui,sans-serif;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
-.amount{background:var(--surface);border:2px solid var(--brand);border-radius:16px;text-align:center;padding:28px 12px;margin:8px 0 16px}
-.amount .n{font-size:3.4rem;font-weight:700;letter-spacing:-.02em;color:var(--brand)}
-.amount .q{font-family:system-ui,sans-serif;color:var(--muted);font-size:.9rem;margin-top:6px}
-input{width:100%;font:inherit;font-size:1.2rem;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
-input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
-.row{display:flex;gap:8px;margin-top:10px}
-button{flex:1;font:inherit;font-family:system-ui,sans-serif;font-weight:600;font-size:1rem;padding:14px;border-radius:12px;border:2px solid var(--brand);background:var(--brand);color:var(--surface);cursor:pointer}
-button.ghost{background:transparent;color:var(--brand)}
+h1{display:flex;align-items:center;gap:10px;font-size:1.3rem;margin:0 0 6px;font-weight:700}
+h1 svg{filter:drop-shadow(0 3px 3px rgba(11,74,150,.35))}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 16px;font-family:system-ui,sans-serif;line-height:1.4}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;font-family:system-ui,sans-serif;font-size:.9rem;margin-bottom:14px}
+.stat{background:linear-gradient(180deg,var(--surface),var(--bg2));border:1px solid var(--line);border-radius:999px;padding:7px 12px;box-shadow:inset 0 1px 0 var(--gl),0 3px 0 var(--line);font-weight:600}
+select{font:inherit;font-family:system-ui,sans-serif;font-weight:600;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:linear-gradient(180deg,var(--surface),var(--bg2));color:var(--ink);box-shadow:inset 0 1px 0 var(--gl),0 3px 0 var(--line)}
+.amount{position:relative;overflow:hidden;border-radius:22px;text-align:center;padding:32px 12px 22px;margin:14px 0 20px;border:1px solid var(--line);background:linear-gradient(115deg,transparent 0 28%,var(--gl) 28% 29%,transparent 29% 62%,var(--gl) 62% 63%,transparent 63%),linear-gradient(160deg,var(--surface),var(--bg2));box-shadow:inset 0 2px 0 var(--gl),0 8px 0 var(--line),0 18px 28px rgba(11,74,150,.18)}
+.amount::before{content:"";position:absolute;top:-10px;left:50%;width:20px;height:20px;transform:translateX(-50%) rotate(45deg);background:linear-gradient(135deg,var(--g1),var(--gd))}
+.amount::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.85) 50%,transparent 60%);transform:translateX(-100%)}
+.amount.win::after{animation:sweep .9s ease-out}
+@keyframes sweep{0%{transform:translateX(-100%);opacity:1}100%{transform:translateX(100%);opacity:1}}
+@media (prefers-reduced-motion:reduce){.amount.win::after{animation:none}}
+.amount .n{font-size:3.6rem;font-weight:700;letter-spacing:-.02em;color:var(--g2);line-height:1.1}
+@supports ((-webkit-background-clip:text) or (background-clip:text)){.amount .n{background:linear-gradient(180deg,var(--g1),var(--gd));-webkit-background-clip:text;background-clip:text;color:transparent}}
+.amount .q{font-family:system-ui,sans-serif;color:var(--muted);font-size:.9rem;margin-top:8px}
+.w{font-size:1.25rem;margin-top:10px;color:var(--ink)}
+input{width:100%;font:inherit;font-size:1.2rem;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);box-shadow:inset 0 3px 6px rgba(13,34,56,.12)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:14px}
+button{flex:1;font:inherit;font-family:system-ui,sans-serif;font-weight:700;font-size:1rem;padding:15px 12px;margin-bottom:5px;border-radius:14px;border:1px solid var(--gd);color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.35);cursor:pointer;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 52%),linear-gradient(180deg,var(--g1),var(--g2));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 5px 0 var(--gd),0 10px 16px rgba(11,74,150,.3);transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 1px 0 var(--gd),0 3px 6px rgba(11,74,150,.3)}
+button.ghost{color:var(--ghost);text-shadow:none;border-color:var(--line);background:linear-gradient(180deg,var(--surface),var(--bg2));box-shadow:inset 0 1px 0 var(--gl),0 5px 0 var(--line),0 10px 14px rgba(13,34,56,.12)}
+button.ghost:active:not(:disabled){box-shadow:inset 0 1px 0 var(--gl),0 1px 0 var(--line),0 3px 6px rgba(13,34,56,.12)}
 button:disabled{opacity:.5}
-.fb{margin-top:14px;padding:14px;border-radius:12px;font-family:system-ui,sans-serif;display:none;border:1px solid var(--line);background:var(--surface)}
-.fb.ok{display:block;border-color:var(--ok)}
-.fb.ko{display:block;border-color:var(--ko)}
+#mic,#hear{font-size:1.1rem;padding:18px 10px}
+#mic.on{border-color:#8a1c17;background:linear-gradient(180deg,rgba(255,255,255,.3),rgba(255,255,255,0) 52%),linear-gradient(180deg,#f0645d,#c0302b);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 5px 0 #8a1c17,0 10px 16px rgba(138,28,23,.3)}
+.fb{margin-top:16px;padding:14px 16px;border-radius:16px;font-family:system-ui,sans-serif;display:none;border:1px solid var(--line);background:var(--surface);box-shadow:0 4px 0 var(--line)}
+.fb.ok{display:block;border-color:var(--ok);box-shadow:0 4px 0 var(--ok)}
+.fb.ko{display:block;border-color:var(--ko);box-shadow:0 4px 0 var(--ko)}
+.fb.live{display:block;border-color:var(--g1);box-shadow:0 4px 0 var(--g1)}
 .fb b{display:block;margin-bottom:4px}
 .ok b{color:var(--ok)}.ko b{color:var(--ko)}
 .ans{font-family:Georgia,serif;font-size:1.1rem;margin-top:6px}
-.note{color:var(--muted);font-size:.85rem;margin-top:16px;font-family:system-ui,sans-serif}
-.w{font-size:1.25rem;margin-top:10px;color:var(--ink)}#mic,#hear{font-size:1.1rem;padding:18px}.fb.live{display:block}#mic.on{background:var(--ko);border-color:var(--ko)}</style>
+.note{color:var(--muted);font-size:.85rem;margin-top:16px;font-family:system-ui,sans-serif;line-height:1.4}
+</style>
 </head>
 <body>
 <main>
-  <h1>Euro in inglese</h1>
+  <h1><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="dg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fdcff"/><stop offset="1" stop-color="#1668c4"/></linearGradient></defs><path d="M8 4h16l6 8-14 17L2 12z" fill="url(#dg)"/><path d="M2 12h28M12 4l4 8 4-8M16 12v17M9 12l7 17 7-17" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1"/></svg>Euro in inglese</h1>
   <p class="sub">Tocca il microfono e pronuncia l’importo in inglese, ad esempio: twelve euros fifty. Il giudizio arriva solo quando tocchi Controlla.</p>
   <div class="bar">
     <select id="lvl" aria-label="Difficoltà">
@@ -58,7 +71,7 @@ button:disabled{opacity:.5}
   <div class="fb" id="fb" role="status"></div>
   <div class="row"><button id="next" class="ghost" style="display:none">Prossimo importo</button></div>
   <p class="note">Parla con calma, anche più volte: la frase resta nel campo di testo finché non tocchi Controlla. Se il riconoscimento vocale non ti capisce, la pronuncia va migliorata. Sono accettate varianti come “twelve euros and fifty cents”. Se il pulsante Parla non funziona, tocca il campo di testo e usa il microfono della tastiera di Android: la frase dettata viene controllata allo stesso modo.</p>
-<p class="note">Versione 6: nessun controllo automatico.</p>
+<p class="note">Versione 7: tema diamante.</p>
 </main>
 <script>
 const ones=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
@@ -82,7 +95,7 @@ function newQ(){
   cur={e,c};
   $("amt").textContent="€"+e.toLocaleString("it-IT")+","+String(c).padStart(2,"0");
   $("words").textContent=model();
-  $("inp").value="";lastConf=0;base="";$("inp").disabled=false;$("chk").disabled=false;
+  $("inp").value="";lastConf=0;base="";$("amt").parentElement.classList.remove("win");$("inp").disabled=false;$("chk").disabled=false;
   $("fb").className="fb";$("fb").innerHTML="";
   $("next").style.display="none";
   done=false;$("inp").focus();
@@ -103,7 +116,7 @@ function accepted(){
 function hasEuro(s){return /\beuros?\b/i.test(s)}
 function finish(ok,skipped){
   done=true;total++;
-  if(ok){right++;streak++}else streak=0;
+  if(ok){right++;streak++;$("amt").parentElement.classList.remove("win");void $("amt").offsetWidth;$("amt").parentElement.classList.add("win")}else streak=0;
   $("score").textContent=right+" / "+total;
   $("streak").textContent="Serie "+streak;
   const fb=$("fb");
