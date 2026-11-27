@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3a">
+<title>Euro in inglese</title>
+<style>
+:root{--bg:#eef3f1;--surface:#fff;--ink:#12211f;--muted:#5b6f6b;--brand:#0f3d3a;--ok:#1b7f4b;--ko:#b3261e;--line:#cfdad7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1715;--surface:#142623;--ink:#e6f0ee;--muted:#9bb2ad;--brand:#7fd1c4;--ok:#6fdc9f;--ko:#ff8a80;--line:#2a403c}}
+:root[data-theme="dark"]{--bg:#0c1715;--surface:#142623;--ink:#e6f0ee;--muted:#9bb2ad;--brand:#7fd1c4;--ok:#6fdc9f;--ko:#ff8a80;--line:#2a403c}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:20px 16px 32px}
+h1{font-size:1.15rem;margin:0 0 4px;font-weight:700}
+.sub{color:var(--muted);font-size:.95rem;margin:0 0 16px;font-family:system-ui,sans-serif}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;font-family:system-ui,sans-serif;font-size:.9rem;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+select{font:inherit;font-family:system-ui,sans-serif;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.amount{background:var(--surface);border:2px solid var(--brand);border-radius:16px;text-align:center;padding:28px 12px;margin:8px 0 16px}
+.amount .n{font-size:3.4rem;font-weight:700;letter-spacing:-.02em;color:var(--brand)}
+.amount .q{font-family:system-ui,sans-serif;color:var(--muted);font-size:.9rem;margin-top:6px}
+input{width:100%;font:inherit;font-size:1.2rem;padding:14px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink)}
+input:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:8px;margin-top:10px}
+button{flex:1;font:inherit;font-family:system-ui,sans-serif;font-weight:600;font-size:1rem;padding:14px;border-radius:12px;border:2px solid var(--brand);background:var(--brand);color:var(--surface);cursor:pointer}
+button.ghost{background:transparent;color:var(--brand)}
+button:disabled{opacity:.5}
+.fb{margin-top:14px;padding:14px;border-radius:12px;font-family:system-ui,sans-serif;display:none;border:1px solid var(--line);background:var(--surface)}
+.fb.ok{display:block;border-color:var(--ok)}
+.fb.ko{display:block;border-color:var(--ko)}
+.fb b{display:block;margin-bottom:4px}
+.ok b{color:var(--ok)}.ko b{color:var(--ko)}
+.ans{font-family:Georgia,serif;font-size:1.1rem;margin-top:6px}
+.note{color:var(--muted);font-size:.85rem;margin-top:16px;font-family:system-ui,sans-serif}
+.w{font-size:1.25rem;margin-top:10px;color:var(--ink)}#mic{width:100%;margin-top:10px;font-size:1.15rem;padding:18px}#mic.on{background:var(--ko);border-color:var(--ko)}</style>
+</head>
+<body>
+<main>
+  <h1>Euro in inglese</h1>
+  <p class="sub">Tocca il microfono e pronuncia l’importo in inglese, ad esempio: twelve euros fifty.</p>
+  <div class="bar">
+    <select id="lvl" aria-label="Difficoltà">
+      <option value="9.99">Fino a 9,99</option>
+      <option value="99.99" selected>Fino a 99,99</option>
+    </select>
+    <div class="stat" id="score">0 / 0</div>
+    <div class="stat" id="streak">Serie 0</div>
+  </div>
+  <div class="amount"><div class="n" id="amt">€0,00</div><div class="w" id="words"></div><div class="q">Leggilo ad alta voce in inglese</div></div>
+  <input id="inp" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Oppure scrivi o detta la risposta" aria-label="Risposta in inglese">
+  <button id="mic">🎤 Parla</button>
+  <div class="row">
+    <button id="chk" class="ghost">Controlla testo</button>
+    <button id="show" class="ghost">Mostra</button>
+  </div>
+  <div class="fb" id="fb" role="status"></div>
+  <div class="row"><button id="next" class="ghost" style="display:none">Prossimo importo</button><button id="spk" class="ghost" style="display:none">Ascolta</button></div>
+  <p class="note">Il riconoscimento vocale deve capire la tua frase: se non ti capisce, la pronuncia va migliorata. Sono accettate varianti come “twelve euros and fifty cents”. Se il pulsante Parla non funziona, tocca il campo di testo e usa il microfono della tastiera di Android: la frase dettata viene controllata allo stesso modo.</p>
+</main>
+<script>
+const ones=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","thirteen","fourteen","fifteen","sixteen","seventeen","eighteen","nineteen"];
+const tens=["","","twenty","thirty","forty","fifty","sixty","seventy","eighty","ninety"];
+function below100(n){return n<20?ones[n]:tens[Math.floor(n/10)]+(n%10?"-"+ones[n%10]:"")}
+function words(n){
+  if(n<100)return below100(n);
+  if(n<1000){const h=Math.floor(n/100),r=n%100;return ones[h]+" hundred"+(r?" and "+below100(r):"")}
+  const t=Math.floor(n/1000),r=n%1000;
+  return below100(t)+" thousand"+(r?(r<100?" and "+words(r):" "+words(r)):"")
+}
+function norm(s){
+  return s.toLowerCase().replace(/[-,.]/g," ").replace(/\b(and|euro|euros|cent|cents)\b/g," ").replace(/\s+/g," ").trim();
+}
+let cur=null,total=0,right=0,streak=0,done=false;
+const $=id=>document.getElementById(id);
+function newQ(){
+  const max=Math.round(parseFloat($("lvl").value)*100);
+  const cents=Math.floor(Math.random()*max)+1;
+  const e=Math.floor(cents/100),c=cents%100;
+  cur={e,c};
+  $("amt").textContent="€"+e.toLocaleString("it-IT")+","+String(c).padStart(2,"0");
+  $("words").textContent=model();
+  $("inp").value="";$("inp").disabled=false;$("chk").disabled=false;
+  $("fb").className="fb";$("fb").innerHTML="";
+  $("next").style.display="none";$("spk").style.display="none";
+  done=false;$("inp").focus();
+}
+function model(){
+  const {e,c}=cur;
+  if(e===0)return words(c)+(c===1?" cent":" cents");
+  const eu=words(e)+(e===1?" euro":" euros");
+  return c?eu+" and "+words(c)+(c===1?" cent":" cents"):eu;
+}
+function accepted(){
+  const {e,c}=cur,list=[];
+  const w=c?words(c):"";
+  if(e===0){list.push(w);list.push("zero "+w)}
+  else list.push(words(e)+(c?" "+w:""));
+  return list.map(norm);
+}
+function hasEuro(s){return /\beuros?\b/i.test(s)}
+function finish(ok,skipped){
+  done=true;total++;
+  if(ok){right++;streak++}else streak=0;
+  $("score").textContent=right+" / "+total;
+  $("streak").textContent="Serie "+streak;
+  const fb=$("fb");
+  fb.className="fb "+(ok?"ok":"ko");
+  fb.innerHTML=(ok?"<b>Corretto</b>":"<b>"+(skipped?"Risposta":"Non ancora")+"</b>")+"Modello:<div class=\"ans\">"+model()+"</div>";
+  $("inp").disabled=true;$("chk").disabled=true;
+  $("next").style.display="";$("spk").style.display="";
+  $("next").focus();
+}
+$("chk").onclick=()=>{
+  if(done)return;
+  const v=$("inp").value;
+  if(!v.trim())return;
+  finish(spokenOk(v),false);
+};
+$("show").onclick=()=>{if(!done)finish(false,true)};
+$("next").onclick=newQ;
+$("spk").onclick=()=>{
+  try{const u=new SpeechSynthesisUtterance(model());u.lang="en-GB";speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+};
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter")$("chk").click()});
+function spokenOk(t){
+  const s=t.toLowerCase().replace(/(\d),(?=\d{3}\b)/g,"$1");
+  if(cur.e>0&&!/euro|€/.test(s))return false;
+  if(accepted().includes(norm(s)))return true;
+  const nums=s.match(/\d+(?:\.\d+)?/g)||[];
+  if(nums.length===1)return Math.round(parseFloat(nums[0])*100)===cur.e*100+cur.c;
+  if(nums.length===2&&!nums[0].includes(".")&&!nums[1].includes("."))return +nums[0]===cur.e&&+nums[1]===cur.c;
+  return false;
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null;
+function msg(cls,html){const fb=$("fb");fb.className="fb "+cls;fb.innerHTML=html}
+$("mic").onclick=()=>{
+  if(done)return;
+  if(!SR){msg("ko","<b>Microfono non disponibile</b>Questo browser non supporta il riconoscimento vocale. Apri la pagina in Chrome su Android oppure scrivi la risposta.");return}
+  if(rec){rec.stop();return}
+  rec=new SR();rec.lang="en-GB";rec.maxAlternatives=5;rec.interimResults=false;
+  $("mic").classList.add("on");$("mic").textContent="⏹ Sto ascoltando…";
+  rec.onresult=ev=>{
+    const r=ev.results[0],alts=[];
+    for(let i=0;i<r.length;i++)alts.push(r[i]);
+    const ok=alts.some(a=>spokenOk(a.transcript));
+    const heard=alts[0].transcript;
+    const conf=Math.round((alts[0].confidence||0)*100);
+    const info="Ho sentito: <div class=\"ans\">"+heard.replace(/</g,"&lt;")+"</div>"+(conf?"Chiarezza: "+conf+"%":"");
+    if(ok){finish(true,false);$("fb").insertAdjacentHTML("beforeend","<br>"+info)}
+    else msg("ko","<b>Non corrisponde</b>"+info+"<br>Riprova pronunciando ogni parola con chiarezza, oppure tocca Mostra.");
+  };
+  rec.onerror=ev=>{
+    const e=ev.error;
+    if(e==="not-allowed"||e==="service-not-allowed")msg("ko","<b>Microfono bloccato</b>Questa pagina non riesce ad accedere al microfono. Tocca il campo di testo e detta la risposta con il microfono della tastiera.");
+    else if(e==="no-speech")msg("ko","<b>Non ho sentito nulla</b>Tocca Parla e riprova.");
+    else if(e!=="aborted")msg("ko","<b>Errore</b>"+e);
+  };
+  rec.onend=()=>{rec=null;$("mic").classList.remove("on");$("mic").textContent="🎤 Parla"};
+  try{rec.start()}catch(e){rec=null}
+};
+$("lvl").onchange=newQ;
+newQ();
+</script>
+</body>
+</html>
